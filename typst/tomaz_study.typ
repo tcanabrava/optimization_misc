@@ -65,5 +65,38 @@ so: $sum_(k=1)^K n_k/n g_k = nabla f(w_t)$
   + return $w$ to server
 ]
 
+== Technologies:
+- Image Classification and Language Modeling
+- Datasets
+    - CIFAR-10
+    - CIFAR-1000
+    - MNIST
+    - Complete Works of William Shakespeare
 
+- Number of client nodes for testing purposes: 600~
+- One server
+- Avaliables in PyTorch and TensorFlow
 
+= Model Agnostic Clustered Federated Learning
+
+Defines Federated Learning in the same way that the paper above, but also states that because the data in different devices are vastly different, the server updates are not great, and they need to think in a different way - by clustering devices with common data, before updating the master model.
+
+This paper defines the Federated Learning mathematically as:
+
+Client - Stochastic Gradient Descent with mini-batches sampled from it's local data $D_i$:
+
+$ nabla theta_i^t+1 = "SGD"_k (theta^i, D_i) - theta^t, i = 1, .., m $
+
+Server - Agregates all the client's data and weighed averaged:
+
+$ theta^(t+1) = theta^t + sum_(i=1)^m (|D_i|)/(|D|) Delta theta_i^(t+1) $
+
+The Clustered Federated Learning assumes that the assumption that there is a parameter configuration $ theta^* in Theta $ that (locally) minimizes the risk in all clients doesn't exist, since it's a possibility that:
+
+- Clients might have disagreeing conditional distributions
+- The model is not expressive enough
+
+= Assumption:
+There are groups of the population that are similar enough so the Federated Learning works for them.
+
+We can use a cosine similarity between their gradient updates to separate them in groups.

@@ -96,7 +96,17 @@ The Clustered Federated Learning assumes that the assumption that there is a par
 - Clients might have disagreeing conditional distributions
 - The model is not expressive enough
 
-= Assumption:
+== Assumption:
 There are groups of the population that are similar enough so the Federated Learning works for them.
 
 We can use a cosine similarity between their gradient updates to separate them in groups.
+
+== Federated Learning in Multi-UAV
+
+Neural Network Mode: Convolutional
+
+Problems: Sending data where the ground station is in a place with bad quality signal between the drone-station and the drone swarm.
+
+Drones have local training sets of data, same thing as the two other papers.
+
+This paper feels more about the dificulties of communication between the drones than the Federated learning.

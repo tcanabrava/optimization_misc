@@ -1,3 +1,9 @@
+// Version 0.3.1 is released but not
+// on the web yet.
+
+// Library for pseudocode.
+#import "@preview/lovelace:0.3.0": *
+
 = Communication Efficient Learning of Deep Networks from Decentralized Data
 
 Federated Learning: Training data distributed on the devices, and shared learning model that agregate the locally computed updates.
@@ -12,4 +18,52 @@ Algorithm: FederatedAveraging
 Focus is non-convex neural network objetives.
 The algorithm is applicable to any finite-sum objective of the form:
 
-$ limits("min")_(w in RR^d) f(w) "where" f(w) =^"def" 1/n sum_(i=0)^n f i(w) $
+$ limits("min")_(w in RR^d) f(w) "where" f(w) =^"def" 1/(n_k) sum_(i in P_k)^n f_i (w) $
+
+K = clients where data is partitioned
+$P_k$ the set of indexes of datapoints in client K
+with $n_k = |P_k|$ the objective function is:
+
+$ f(w) = sum_(k=1)^K n_k/n F_k (w) "where" F_k(w) = 1/(n_k) sum_(i in P_k) f_i (w) $
+
+= FederatedAveraging Algorithm:
+
+Each client calculates one step of the gradient, sends to the server the result, the server then takes an weighetd average of the models.
+
+in mathematical formulas:
+
+client: $g_k =  nabla F_k (w_t)$
+
+server: $w_(t+1) <- w_t - n sum_(k=1)^K n_k/n g_k$
+
+so: $sum_(k=1)^K n_k/n g_k = nabla f(w_t)$
+
+== Pseudocode:
+
+=== Server Executes:
+#pseudocode-list[
+  + initialize $w_0$
+  + *for* each round $t = 1, 2, ...$ *do*
+    + $m <- "max"(C dot K, 1)$
+    + $S_t <- ("random set of" m "clients")$
+    + *parallel for* each client $k in S_t$
+        + $w_(t+1)^k <- "k.update"(w_t) $
+    + *end*
+    + $m_t <- sum_(k in S_t) n_k$
+    + $w_t + 1 <- sum_(k in S_t) n_k/m_t w_(t+1)^k$
+  + *end*
+]
+
+=== Client Executes:
+#pseudocode-list[
+  + $B <- ("split" P_k "into batches of size B")$
+  + *for* each local epoch $i$ to $E$ *do*
+    + *for* batch $b in B$ *do*
+        + $ w <- w - n nabla cal(l) (w;b) $
+    + *end*
+  + *end*
+  + return $w$ to server
+]
+
+
+

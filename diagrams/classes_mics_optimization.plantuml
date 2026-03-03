@@ -1,0 +1,26 @@
+@startuml classes_mics_optimization
+set namespaceSeparator none
+class "ClassicFederatedServer" as src.server.ClassicFederatedServer {
+}
+class "Client" as src.client.Client {
+  id : int
+  {abstract}receive_dataset_from_server()
+  {abstract}train_local_dataset(turns: int)
+  {abstract}upload_delta_to_server()
+}
+class "GroupFederatedServer" as src.server.GroupFederatedServer {
+}
+class "LinearServer" as src.server.LinearServer {
+  run_learning_algorithm(turns: int)
+}
+class "Server" as src.server.Server {
+  clients : List[Client]
+  connectToClients(clients: List[Client])
+  update_clients()
+  {abstract}update_data()
+}
+src.server.ClassicFederatedServer --|> src.server.Server
+src.server.GroupFederatedServer --|> src.server.Server
+src.server.LinearServer --|> src.server.Server
+src.client.Client --o src.server.Server : clients
+@enduml

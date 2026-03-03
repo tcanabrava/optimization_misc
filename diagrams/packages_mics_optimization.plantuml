@@ -1,0 +1,17 @@
+@startuml packages_mics_optimization
+set namespaceSeparator none
+package "src" as src {
+}
+package "src.cli" as src.cli {
+}
+package "src.client" as src.client {
+}
+package "src.log" as src.log {
+}
+package "src.server" as src.server {
+}
+src.cli --> src.client
+src.cli --> src.log
+src.cli --> src.server
+src.server --> src.client
+@enduml

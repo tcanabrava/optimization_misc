@@ -15,6 +15,13 @@
 + There are two types of similarity metrics broadly: 
     - Metrics that compare the weights and biases of the models (like cosine similarity, euclidean distance, etc.). These are called *Representation Similarity Metrics *.
     - Metrics that compare the outputs of the models (like accuracy, precision, recall, etc.). These are called *Functional Similarity Metrics*.
+*DATASET*
++ CIFAR-10, we prefer thsi over MNIST as this dataset is in  RGB and it is more complex than MNIST, which is in grayscale. This will allow us to better understand the performance of the models on more complex data.It has 10 classes and 6000 images per class, which is a good size for training and testing our models. It is also widely used in the research community, which will allow us to compare our results with other studies.
+
+*PARAMETERS TO CONSIDER*
++ *Number of clients*: We can start with 10
++ *Model architecture*: We can use a simple convolutional neural network (CNN) architecture for this experiment. This will allow us to focus on the effects of non-IID data on the model performance without getting into the complexities of more advanced architectures.
+
 
 *CONSTRAINTS*
 + No sharing of data between different models. Data is only used to train the model for a particular client and then only the model is shared.

@@ -22,10 +22,18 @@
 + *Number of clients*: We can start with 10
 + *Model architecture*: We can use a simple convolutional neural network (CNN) architecture for this experiment. This will allow us to focus on the effects of non-IID data on the model performance without getting into the complexities of more advanced architectures.
 
+*Similarity Metrics to Consider*
++ Feature-Level similarity with at least one Functional-Level metric for validation.
++ We compare the embeddings of the last hidden layer using different models from different clients compared on one global daatset at the server.
++ Representational Similarity Metrics
+ - CKA (Centered Kernel Alignment)
++ Functional Similarity Metrics
+ - Prediction Agreement
+ - JSD between softmax outputs
 
 *CONSTRAINTS*
 + No sharing of data between different models. Data is only used to train the model for a particular client and then only the model is shared.
 + 
 *CONCLUSIONS AND QUESTIONS*
-+ Can You test the model coming from client A to the data of client B? For that you need to download the model A to Client B device and test on their data and then calculate the performance?
-+ 
++ What is the novelty in our solution? Are we only testing different similarity metrics on the models we get from different clients and make a comaprison table out of it?
++ How many similarity metrics we need to group models?

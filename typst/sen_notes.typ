@@ -26,10 +26,25 @@
 + Feature-Level similarity with at least one Functional-Level metric for validation.
 + We compare the embeddings of the last hidden layer using different models from different clients compared on one global daatset at the server.
 + Representational Similarity Metrics
- - CKA (Centered Kernel Alignment)
+    - *CKA (Centered Kernel Alignment)* CKA is a similarity metric that measures the similarity between two sets of representations by comparing their kernel matrices. It can be computed using either a linear kernel (linear CKA) or a non-linear kernel such as the Radial Basis Function (RBF) kernel (RBF CKA). It is widely used to identify correspondences between layers of different architectures and understand the impact of width and depth on learning. It can be used in federatted learning for model comparison and aduiting internal representations across clients. It can also be sued in similarity-based parameter pruning. Unlike older metrics, it reliably identifies that architecturally identical layers learn similar things.
+    - *Representational Similarity Analysis (RSA)* RSA is a method that compares the representational geometry of two sets of representations by constructing representational dissimilarity matrices (RDMs) and then comparing these matrices. It is commonly used in neuroscience to compare neural representations across different brain regions or between brains and artificial neural networks. In federated learning, RSA can be used to compare the internal representations learned by different clients or to study how representations evolve during training.It can be used to align human and machine representations, and detect syntactic and semantic feature encoding.RSA captures the relational geometry of representations—how a model organizes the "space" between different types of images (e.g., different types of tumors).
 + Functional Similarity Metrics
- - Prediction Agreement
- - JSD between softmax outputs
+    - *Prediction disagreement* which measures differences in the final class decisions produced by the models. 
+    - *Jensen–Shannon divergence* which compares the probability distributions of the model outputs, capturing differences in prediction confidence.
+
+
+*Methodology*
+1. Divide the CIFAR-10 dataset into 2 parts firs.
+    - one forthe server to test on (lets call it the global dataset)
+    -one for dividing it into 10 clients.(lets call it the local dataset)
+2.We create the model architecture and send it to the clients to train on their local datasets.
+3. After training, we collect the models from the clients to the server.
+4. Now we do the evaluation in two ways:
+    - We evaluate the models on the global dataset to get the representation similarity metrics (like CKA) 
+    - We also evaluate the models on the global dataset to get the functional similarity metrics (like prediction agreement and JSD between softmax outputs).
+5. We then compare the results of the different similarity metrics to see how they correlate with each other and how they can be used to group the models.
+6.Once we group the models based on the similarity metrics, we perform FedAvg
+
 
 *CONSTRAINTS*
 + No sharing of data between different models. Data is only used to train the model for a particular client and then only the model is shared.
@@ -37,3 +52,5 @@
 *CONCLUSIONS AND QUESTIONS*
 + What is the novelty in our solution? Are we only testing different similarity metrics on the models we get from different clients and make a comaprison table out of it?
 + How many similarity metrics we need to group models?
++ Get the entire methodology understanding.
++ Rules to group together.

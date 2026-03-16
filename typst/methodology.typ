@@ -1,5 +1,7 @@
 *Dataset*
  + MNIST (as of now)
+ + We divide the dataset into 5 non-IID partitions, where each client receives a different subset of the data. For example, one client may receive mostly images of digits 0-4, while another client may receive mostly images of digits 5-9. This simulates a realistic scenario where clients have access to different types of data, which can lead to challenges in training a global model that performs well across all clients.
+ + We also keep a subset of the data as a common test set that is available to the server. This allows us to evaluate the performance of the models on a consistent benchmark and compare the results across different clients and epochs.
 *Number of clients*
  + 5 (as of now)
 *Model architecture*

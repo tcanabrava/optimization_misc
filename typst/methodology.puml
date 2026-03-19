@@ -10,12 +10,12 @@ repeat :Run for N Rounds;
     :Clients sends model to Server;
     if (Is Federated?)
     :agregate values for federated average;
-    :calculate metrics;
+    :calculate symilarity metrics;
     else
     :Use a single client to calculate;
     endif
 backward :next round;
-repeat while (rounds > 0) is (yes);
+repeat while (rounds left > 0) is (yes);
 stop
 
 @enduml

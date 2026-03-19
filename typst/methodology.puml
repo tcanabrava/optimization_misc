@@ -5,12 +5,9 @@ start
 :Initialize Model on Server;
 :Initialize Clients;
 repeat :Run for N Rounds;
-    repeat :Run for All Clients;
-        :Server sends model to client;
-        :Client trains on the model;
-        :Client sends model to Server;
-        backward: Next client;
-    repeat while (clients exist) is (yes)
+    :Server sends model to clients;
+    :Clients trains on the model;
+    :Clients sends model to Server;
     if (Is Federated?)
     :agregate values for federated average;
     :calculate metrics;

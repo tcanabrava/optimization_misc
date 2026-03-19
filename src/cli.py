@@ -1,97 +1,100 @@
-from torch.utils.data import DataLoader
 from torchvision import datasets
-from torchvision.transforms import ToTensor, transforms
 
-from .log import logger
-
-from .server import LinearServer, ClassicFederatedServer, GroupFederatedServer
+from .cli_arguments import Arguments, Approach
 from .client import Client
-import random
+from .datasets import Datasets
+from .graphics import plot_heatmap, plot_similarity_evolution
+from .learningmodel import FederatedNetModule
+from .metrics import CKA
+from .utils import federated_average, extract_representations
 
 import typer
 from typing import List
+import torch
+
+import torch
+import torch.nn.functional as F
 
 app = typer.Typer()
 
+# the only global, command line parameters:
+params: Arguments | None
 
-def create_clients(num: int) -> List[Client]:
-    clients = []
-    for i in range(0, num):
-        clients.append(Client(i))
-    return clients
-
-
-@app.command(help="Run the sequential simulation")
-def sequential(client_count: int = 600, turns: int = 10, client_turns: int = 0):
-    if client_turns != 0:
-        logger.info("Client turns send to sequential simulation, ignoring.")
-
-    server = LinearServer()
-    clients = create_clients(client_count)
-    server.connectToClients(clients)
-
-    for _ in range(0, turns):
-        server.run_learning_algorithm(client_turns)
-        server.update_clients()
-
-
-@app.command(help="Run the classic federated simulation")
-def classic_federated_simulation(
-    client_count: int = 600, turns: int = 10, client_turns: int = 0
+@app.callback()
+def fetch_arguments(
+    num_clients: int = typer.Option(
+        default=5,
+        help="The number of clients for the simulation"
+    ),
+    extraction_batch_size: int = typer.Option(
+        default=256,
+        help="Batch size to represent extraction"
+    ),
+    client_batch_size: int = typer.Option(
+        default=64,
+        help="The batch size of the simulation"
+    ),
+    learning_rate: float = typer.Option(
+        default=0.01,
+        help="The learning rate for the simulation"
+        ),
+    epochs: int = typer.Option(
+        default=5,
+        help="The number of epochs for the simulation"),
+    communication_rounds: int = typer.Option(
+        default=10,
+        help="How many times the clients talk to the server"),
+    approach: List[Approach] = typer.Option(
+        help="The algorithm to test"
+    ),
 ):
-    server = ClassicFederatedServer()
-    clients = create_clients(client_count)
-    server.connectToClients(clients)
-
-    for turn in range(0, turns):
-        server.update_clients()
-
-        # the code below should be sequential in reality.
-        rand_client_idxs = random.sample(
-            range(0, len(clients)),  # maximum range of the random numbers.
-            random.randint(0, len(clients)),  # maximum number of values to fetch.
-        )
-
-        for idx in rand_client_idxs:
-            clients[idx].train_local_dataset(client_turns)
-
-        # the code below should also be sequential in reality.
-        server.update_data()
-
-
-@app.command(help="Run the group federated simulation")
-def group_federated_simulation(
-    client_count: int = 600, turns: int = 10, client_turns: int = 0
-):
-    server = GroupFederatedServer()
-    clients = create_clients(client_count)
-    server.connectToClients(clients)
-
-    for turn in range(0, turns):
-        server.update_clients()
-
-        # the code below should be sequential in reality.
-        rand_client_idxs = random.sample(
-            range(0, len(clients)),  # maximum range of the random numbers.
-            random.randint(0, len(clients)),  # maximum number of values to fetch.
-        )
-
-        for idx in rand_client_idxs:
-            # TODO: Find the group of this client here.
-            clients[idx].train_local_dataset(client_turns)
-
-        # the code below should also be sequential in reality.
-        server.update_data()
-
-
-def main():
-    logger.info("Starting the download of the models")
-    trainset = datasets.FashionMNIST(
-        root="./data/mnist", train=True, download=True, transform=ToTensor()
+    global params
+    params = Arguments(
+        num_clients=num_clients,
+        extraction_batch_size=extraction_batch_size,
+        client_batch_size=client_batch_size,
+        learning_rate=learning_rate,
+        epochs=epochs,
+        communication_rounds=communication_rounds,
+        approach=approach
     )
 
-    logger.info("Trainset downloaded, downloading Test set")
-    testset = datasets.FashionMNIST(
-        root="data/mnist", train=False, download=True, transform=ToTensor()
+@app.command()
+def run_experiment():
+    global params
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    global_model = FederatedNetModule().to(device)
+    datasets: Datasets = Datasets.new()
+    ckaExperiment = CKA()
+
+    clients: List[Client] = Client.list_from_arguments(
+        device, datasets, params
     )
-    logger.info("Finished downloading models")
+
+    for round in range(params.communication_rounds):
+        print(f"Round {round}")
+        for client in clients:
+            client.set_model(global_model)
+            client.train(params)
+
+        global_model = federated_average(global_model, clients)
+        representations = extract_representations(clients, datasets.test_loader, device)
+        ckaExperiment.run(representations)
+
+        plot_heatmap(
+            tensor=ckaExperiment.rounds[-1],
+            x_label="Client",
+            y_label="Client",
+            title= f"CKA Similarity - Round {round+1}"
+        )
+
+    plot_similarity_evolution(
+        tensors=ckaExperiment.rounds,
+        rounds=params.communication_rounds,
+        x_label="Communication Round",
+        y_label="Average Client CKA Similarity",
+        title="Client Representation Similarity Across FL Rounds"
+    )
+
+    print("Finished")

@@ -8,6 +8,7 @@ dependencies = [
     "logging>=0.4.9.6",
     "pylint>=4.0.5",
     "ruff>=0.15.4",
+    "seaborn>=0.13.2",
     "torch>=2.10.0",
     "torchtext>=0.6.0",
     "torchvision>=0.25.0",

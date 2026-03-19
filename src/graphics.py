@@ -2,10 +2,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 import torch
-
+from pathlib import Path
 from typing import List
 
-def plot_heatmap(tensor: torch.Tensor, x_label: str, y_label: str, title: str):
+def plot_heatmap(
+        output_folder: Path,
+        tensor: torch.Tensor,
+        x_label: str,
+        y_label: str,
+        title: str):
     print("Plotting heatmap")
     plt.figure(figsize=(6,5))
     sns.heatmap(
@@ -19,9 +24,10 @@ def plot_heatmap(tensor: torch.Tensor, x_label: str, y_label: str, title: str):
     plt.title(title)
     plt.xlabel(x_label)
     plt.ylabel(y_label)
-    plt.savefig(f"{title}.png")
+    plt.savefig(f"{str(output_folder)}/{title}.png")
 
 def plot_similarity_evolution(
+    output_folder: Path,
     tensors: List[torch.Tensor],
     rounds: int, 
     x_label: str,
@@ -52,4 +58,4 @@ def plot_similarity_evolution(
     plt.ylabel(y_label)
     plt.title(title)
     plt.grid(True)
-    plt.savefig(f"{title}.png")
+    plt.savefig(f"{str(output_folder)}/{title}.png")

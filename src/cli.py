@@ -8,6 +8,7 @@ from .learningmodel import FederatedNetModule
 from .metrics import CKA
 from .utils import federated_average, extract_representations
 
+from pathlib import Path
 import typer
 from typing import List
 import torch
@@ -47,6 +48,8 @@ def fetch_arguments(
     approach: List[Approach] = typer.Option(
         help="The algorithm to test"
     ),
+    output_folder: Path = typer.Option(
+        help="Output folder for the images")
 ):
     global params
     params = Arguments(
@@ -56,8 +59,10 @@ def fetch_arguments(
         learning_rate=learning_rate,
         epochs=epochs,
         communication_rounds=communication_rounds,
-        approach=approach
+        approach=approach,
+        output_folder=output_folder
     )
+    output_folder.mkdir(exist_ok=True)
 
 @app.command()
 def run_experiment():
@@ -83,6 +88,7 @@ def run_experiment():
         ckaExperiment.run(representations)
 
         plot_heatmap(
+            output_folder=params.output_folder,
             tensor=ckaExperiment.rounds[-1],
             x_label="Client",
             y_label="Client",
@@ -90,6 +96,7 @@ def run_experiment():
         )
 
     plot_similarity_evolution(
+        output_folder=params.output_folder,
         tensors=ckaExperiment.rounds,
         rounds=params.communication_rounds,
         x_label="Communication Round",

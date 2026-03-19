@@ -1,6 +1,7 @@
 from enum import Enum
 from dataclasses import dataclass
 from typing import List
+from pathlib import Path
 
 class Approach(str, Enum):
     cka = "cka"
@@ -14,3 +15,4 @@ class Arguments:
     epochs: int
     communication_rounds: int
     approach: List[Approach]
+    output_folder: Path

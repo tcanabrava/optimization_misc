@@ -1,0 +1,21 @@
+@startuml methodology
+title Methodology
+start
+
+:Initialize Model;
+:Initialize Clients;
+repeat :Run for N Rounds;
+    repeat :Run for All Clients;
+        :initialize client model;
+        repeat :Train the model on Client;
+        repeat while (iterations > 0) is (yes)
+        backward: Next client;
+    repeat while (clients exist) is (yes)
+    :agregate values;
+    :calculate metrics;
+backward :next round;
+repeat while (rounds > 0) is (yes)
+-> no;
+stop
+
+@enduml

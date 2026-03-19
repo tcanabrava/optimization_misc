@@ -1,26 +1,47 @@
 @startuml classes_mics_optimization
 set namespaceSeparator none
-class "ClassicFederatedServer" as src.server.ClassicFederatedServer {
+class "Approach" as src.cli_arguments.Approach {
+  name
+}
+class "Arguments" as src.cli_arguments.Arguments {
+  approach : List[Approach]
+  client_batch_size : int
+  communication_rounds : int
+  epochs : int
+  extraction_batch_size : int
+  learning_rate : float
+  num_clients : int
+  output_folder : Path
+}
+class "CKA" as src.metrics.CKA {
+  run(representations: List[torch.Tensor])
 }
 class "Client" as src.client.Client {
-  id : int
-  {abstract}receive_dataset_from_server()
-  {abstract}train_local_dataset(turns: int)
-  {abstract}upload_delta_to_server()
+  dataset : Subset
+  device : device
+  loader : DataLoader
+  list_from_arguments(datasets: Datasets, args: Arguments) -> List[Client]
+  model()
+  set_model(model: FederatedNetModule)
+  train(params: Arguments)
+  trained_model()
 }
-class "GroupFederatedServer" as src.server.GroupFederatedServer {
+class "Datasets" as src.datasets.Datasets {
+  test
+  test_loader : DataLoader
+  train : MNIST
+  new()
 }
-class "LinearServer" as src.server.LinearServer {
-  run_learning_algorithm(turns: int)
+class "FederatedNetModule" as src.learningmodel.FederatedNetModule {
+  conv1 : Conv2d
+  conv2 : Conv2d
+  fc1 : Linear
+  fc2 : Linear
+  forward(x)
 }
-class "Server" as src.server.Server {
-  clients : List[Client]
-  connectToClients(clients: List[Client])
-  update_clients()
-  {abstract}update_data()
+class "SimilarityMetrics" as src.metrics.SimilarityMetrics {
+  rounds : List[torch.Tensor]
+  {abstract}run(representations: List[torch.Tensor])
 }
-src.server.ClassicFederatedServer --|> src.server.Server
-src.server.GroupFederatedServer --|> src.server.Server
-src.server.LinearServer --|> src.server.Server
-src.client.Client --o src.server.Server : clients
+src.metrics.CKA --|> src.metrics.SimilarityMetrics
 @enduml

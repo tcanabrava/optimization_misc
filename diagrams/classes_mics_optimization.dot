@@ -1,0 +1,13 @@
+digraph "classes_mics_optimization" {
+rankdir=BT
+charset="utf-8"
+"src.server.ClassicFederatedServer" [color="black", fontcolor="black", label=<{ClassicFederatedServer|<br ALIGN="LEFT"/>|}>, shape="record", style="solid"];
+"src.client.Client" [color="black", fontcolor="black", label=<{Client|id : int<br ALIGN="LEFT"/>|<I>receive_dataset_from_server</I>()<br ALIGN="LEFT"/><I>train_local_dataset</I>(turns: int)<br ALIGN="LEFT"/><I>upload_delta_to_server</I>()<br ALIGN="LEFT"/>}>, shape="record", style="solid"];
+"src.server.GroupFederatedServer" [color="black", fontcolor="black", label=<{GroupFederatedServer|<br ALIGN="LEFT"/>|}>, shape="record", style="solid"];
+"src.server.LinearServer" [color="black", fontcolor="black", label=<{LinearServer|<br ALIGN="LEFT"/>|run_learning_algorithm(turns: int)<br ALIGN="LEFT"/>}>, shape="record", style="solid"];
+"src.server.Server" [color="black", fontcolor="black", label=<{Server|clients : List[Client]<br ALIGN="LEFT"/>|connectToClients(clients: List[Client])<br ALIGN="LEFT"/>update_clients()<br ALIGN="LEFT"/><I>update_data</I>()<br ALIGN="LEFT"/>}>, shape="record", style="solid"];
+"src.server.ClassicFederatedServer" -> "src.server.Server" [arrowhead="empty", arrowtail="none"];
+"src.server.GroupFederatedServer" -> "src.server.Server" [arrowhead="empty", arrowtail="none"];
+"src.server.LinearServer" -> "src.server.Server" [arrowhead="empty", arrowtail="none"];
+"src.client.Client" -> "src.server.Server" [arrowhead="odiamond", arrowtail="none", fontcolor="green", label="clients", style="solid"];
+}

@@ -4,14 +4,30 @@ package "src" as src {
 }
 package "src.cli" as src.cli {
 }
+package "src.cli_arguments" as src.cli_arguments {
+}
 package "src.client" as src.client {
 }
-package "src.log" as src.log {
+package "src.datasets" as src.datasets {
 }
-package "src.server" as src.server {
+package "src.graphics" as src.graphics {
 }
+package "src.learningmodel" as src.learningmodel {
+}
+package "src.metrics" as src.metrics {
+}
+package "src.utils" as src.utils {
+}
+src.cli --> src.cli_arguments
 src.cli --> src.client
-src.cli --> src.log
-src.cli --> src.server
-src.server --> src.client
+src.cli --> src.datasets
+src.cli --> src.graphics
+src.cli --> src.learningmodel
+src.cli --> src.metrics
+src.cli --> src.utils
+src.client --> src.cli_arguments
+src.client --> src.datasets
+src.client --> src.learningmodel
+src.utils --> src.client
+src.utils --> src.learningmodel
 @enduml

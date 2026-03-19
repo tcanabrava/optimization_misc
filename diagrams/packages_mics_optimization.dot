@@ -1,0 +1,13 @@
+digraph "packages_mics_optimization" {
+rankdir=BT
+charset="utf-8"
+"src" [color="black", label=<src>, shape="box", style="solid"];
+"src.cli" [color="black", label=<src.cli>, shape="box", style="solid"];
+"src.client" [color="black", label=<src.client>, shape="box", style="solid"];
+"src.log" [color="black", label=<src.log>, shape="box", style="solid"];
+"src.server" [color="black", label=<src.server>, shape="box", style="solid"];
+"src.cli" -> "src.client" [arrowhead="open", arrowtail="none"];
+"src.cli" -> "src.log" [arrowhead="open", arrowtail="none"];
+"src.cli" -> "src.server" [arrowhead="open", arrowtail="none"];
+"src.server" -> "src.client" [arrowhead="open", arrowtail="none"];
+}

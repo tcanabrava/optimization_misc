@@ -7,6 +7,7 @@ requires-python = ">=3.14"
 dependencies = [
     "logging>=0.4.9.6",
     "pylint>=4.0.5",
+    "python-call-graph>=2.1.6",
     "ruff>=0.15.4",
     "seaborn>=0.13.2",
     "torch>=2.10.0",

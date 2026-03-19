@@ -2,20 +2,23 @@
 title Methodology
 start
 
-:Initialize Model;
+:Initialize Model on Server;
 :Initialize Clients;
 repeat :Run for N Rounds;
     repeat :Run for All Clients;
-        :initialize client model;
-        repeat :Train the model on Client;
-        repeat while (iterations > 0) is (yes)
+        :Server sends model to client;
+        :Client trains on the model;
+        :Client sends model to Server;
         backward: Next client;
     repeat while (clients exist) is (yes)
-    :agregate values;
+    if (Is Federated?)
+    :agregate values for federated average;
     :calculate metrics;
+    else
+    :Use a single client to calculate;
+    endif
 backward :next round;
-repeat while (rounds > 0) is (yes)
--> no;
+repeat while (rounds > 0) is (yes);
 stop
 
 @enduml

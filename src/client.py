@@ -20,9 +20,8 @@ class Client:
         self.dataset = dataset
         self.device = device
         
-        # Those have getters / setters
-        self._model = None
-        self._trained_model = None
+        self._model: FederatedNetModule = None
+        self._trained_model: FederatedNetModule = None
 
     def list_from_arguments(
             device: torch.device,
@@ -51,13 +50,13 @@ class Client:
         print("Setting the model on local client")
         self._model = copy.deepcopy(model)
 
-    def model(self):
+    def model(self) -> FederatedNetModule:
         return self._model
 
-    def trained_model(self):
+    def trained_model(self) -> FederatedNetModule:
         return self._trained_model
     
-    def train(self, params: Arguments):
+    def train(self, params: Arguments) -> None:
         print("Training local client")
         self._model.train()
 

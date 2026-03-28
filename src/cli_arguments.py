@@ -3,8 +3,11 @@ from dataclasses import dataclass
 from typing import List
 from pathlib import Path
 
+
 class Approach(str, Enum):
     cka = "cka"
+    coiso = "coiso"
+
 
 @dataclass
 class Arguments:

@@ -10,28 +10,22 @@ from .learningmodel import FederatedNetModule
 from .datasets import Datasets
 from .cli_arguments import Arguments
 
+
 class Client:
-    def __init__(self,
-            loader: DataLoader,
-            dataset: Subset,
-            device: torch.device
-        ):
+    def __init__(self, loader: DataLoader, dataset: Subset, device: torch.device):
         self.loader = loader
         self.dataset = dataset
         self.device = device
-        
+
         self._model: FederatedNetModule = None
         self._trained_model: FederatedNetModule = None
 
     def list_from_arguments(
-            device: torch.device,
-            datasets: Datasets,
-            args: Arguments
-        ) -> List[Client]:
+        device: torch.device, datasets: Datasets, args: Arguments
+    ) -> List[Client]:
         client_data_size = len(datasets.train) // args.num_clients
         client_datasets = random_split(
-            datasets.train,
-            [client_data_size] * args.num_clients
+            datasets.train, [client_data_size] * args.num_clients
         )
 
         client_loaders = [
@@ -55,14 +49,13 @@ class Client:
 
     def trained_model(self) -> FederatedNetModule:
         return self._trained_model
-    
+
     def train(self, params: Arguments) -> None:
         print("Training local client")
         self._model.train()
 
         # USe a Stochastic Gradient Descent as optimization algorithm.
-        optimizer = torch.optim.SGD(
-            self._model.parameters(), lr=params.learning_rate)
+        optimizer = torch.optim.SGD(self._model.parameters(), lr=params.learning_rate)
 
         for _ in range(params.epochs):
             for x, y in self.loader:

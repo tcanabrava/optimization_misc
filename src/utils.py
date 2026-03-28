@@ -6,6 +6,8 @@ import torch.nn.functional as F
 from torchvision import datasets
 
 from typing import List
+
+
 def federated_average(global_model: FederatedNetModule, clients: List[Client]):
     print("Calculating federated average on the collection of clients")
     global_dict = global_model.state_dict()
@@ -16,18 +18,17 @@ def federated_average(global_model: FederatedNetModule, clients: List[Client]):
         client_state_dicts.append(state_dict)
 
     for key in global_dict:
-        global_dict[key] = torch.stack([
-            client_state_dicts[i][key].float()
-            for i in range(len(client_state_dicts))
-        ]).mean(0)
+        global_dict[key] = torch.stack(
+            [client_state_dicts[i][key].float() for i in range(len(client_state_dicts))]
+        ).mean(0)
 
     global_model.load_state_dict(global_dict)
     return global_model
 
+
 def extract_features(
-        model: FederatedNetModule,
-        dataloader: datasets.MNIST,
-        device: torch.device) -> torch.Tensor:
+    model: FederatedNetModule, dataloader: datasets.MNIST, device: torch.device
+) -> torch.Tensor:
     model.eval()
     features = []
     with torch.no_grad():
@@ -37,7 +38,7 @@ def extract_features(
             x = F.max_pool2d(x, 2)
             x = F.relu(model.conv2(x))
             x = F.max_pool2d(x, 2)
-            x = x.view(-1, 4*4*50)
+            x = x.view(-1, 4 * 4 * 50)
 
             # Representation layer
             x = F.relu(model.fc1(x))
@@ -45,10 +46,10 @@ def extract_features(
             features.append(x.cpu())
     return torch.cat(features, dim=0)
 
+
 def extract_representations(
-        clients: List[Client], 
-        test_loader: datasets.MNIST,
-        device: torch.device):
+    clients: List[Client], test_loader: datasets.MNIST, device: torch.device
+):
     print("Extracting the tensor representation")
     representations = []
     for client in clients:

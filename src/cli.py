@@ -5,12 +5,13 @@ from .client import Client
 from .datasets import Datasets
 from .graphics import plot_heatmap, plot_similarity_evolution
 from .learningmodel import FederatedNetModule
-from .metrics import CKA
+from .metrics import CKA, SimilarityMetrics
 from .utils import federated_average, extract_representations
 
+import copy
 from pathlib import Path
 import typer
-from typing import List
+from typing import List, Optional
 import torch
 
 import torch
@@ -21,35 +22,29 @@ app = typer.Typer()
 # the only global, command line parameters:
 params: Arguments | None
 
+
 @app.callback()
 def fetch_arguments(
     num_clients: int = typer.Option(
-        default=5,
-        help="The number of clients for the simulation"
+        default=5, help="The number of clients for the simulation"
     ),
     extraction_batch_size: int = typer.Option(
-        default=256,
-        help="Batch size to represent extraction"
+        default=256, help="Batch size to represent extraction"
     ),
     client_batch_size: int = typer.Option(
-        default=64,
-        help="The batch size of the simulation"
+        default=64, help="The batch size of the simulation"
     ),
     learning_rate: float = typer.Option(
-        default=0.01,
-        help="The learning rate for the simulation"
-        ),
-    epochs: int = typer.Option(
-        default=5,
-        help="The number of epochs for the simulation"),
-    communication_rounds: int = typer.Option(
-        default=10,
-        help="How many times the clients talk to the server"),
-    approach: List[Approach] = typer.Option(
-        help="The algorithm to test"
+        default=0.01, help="The learning rate for the simulation"
     ),
-    output_folder: Path = typer.Option(
-        help="Output folder for the images")
+    epochs: int = typer.Option(
+        default=5, help="The number of epochs for the simulation"
+    ),
+    communication_rounds: int = typer.Option(
+        default=10, help="How many times the clients talk to the server"
+    ),
+    approach: List[Approach] = typer.Option(default=[], help="The algorithm to test"),
+    output_folder: Path = typer.Option(help="Output folder for the images"),
 ):
     global params
     params = Arguments(
@@ -60,9 +55,23 @@ def fetch_arguments(
         epochs=epochs,
         communication_rounds=communication_rounds,
         approach=approach,
-        output_folder=output_folder
+        output_folder=output_folder,
     )
     output_folder.mkdir(exist_ok=True)
+
+
+def filter_classifiers(classifier_list: List[SimilarityMetrics], args: Arguments):
+    if len(args.approach) == 0:
+        return classifier_list
+
+    filtered: List[SimilarityMetrics] = []
+    for x in classifier_list:
+        if x.name() in [item.value for item in Approach]:
+            filtered.append(x)
+
+    print(filtered)
+    return filtered
+
 
 @app.command()
 def run_experiment():
@@ -70,12 +79,11 @@ def run_experiment():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     global_model = FederatedNetModule().to(device)
-    datasets: Datasets = Datasets.new()
-    ckaExperiment = CKA()
 
-    clients: List[Client] = Client.list_from_arguments(
-        device, datasets, params
-    )
+    datasets: Datasets = Datasets.new()
+    classifiers = filter_classifiers([CKA()], params)
+
+    clients: List[Client] = Client.list_from_arguments(device, datasets, params)
 
     for round in range(params.communication_rounds):
         print(f"Round {round}")
@@ -85,23 +93,14 @@ def run_experiment():
 
         global_model = federated_average(global_model, clients)
         representations = extract_representations(clients, datasets.test_loader, device)
-        ckaExperiment.run(representations)
 
-        plot_heatmap(
-            output_folder=params.output_folder,
-            tensor=ckaExperiment.rounds[-1],
-            x_label="Client",
-            y_label="Client",
-            title= f"CKA Similarity - Round {round+1}"
-        )
+        for classifier in classifiers:
+            if classifier.name not in params.approach:
+                continue
+            classifier.run(representations)
+            classifier.plot_heatmap(params.output_folder)
 
-    plot_similarity_evolution(
-        output_folder=params.output_folder,
-        tensors=ckaExperiment.rounds,
-        rounds=params.communication_rounds,
-        x_label="Communication Round",
-        y_label="Average Client CKA Similarity",
-        title="Client Representation Similarity Across FL Rounds"
-    )
+    for classifier in classifiers:
+        classifier.plot_similarity_evolution(params.output_folder)
 
     print("Finished")

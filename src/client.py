@@ -58,34 +58,19 @@ class Client:
         return self._trained_model
     
     def train(self, params: Arguments):
-        """
-        Train a client model locally.
-
-        Parameters
-        ----------
-        epochs : number of local epochs
-        lr : learning rate
-
-        Returns
-        -------
-        state_dict : trained model parameters
-        """
         print("Training local client")
         self._model.train()
 
+        # USe a Stochastic Gradient Descent as optimization algorithm.
         optimizer = torch.optim.SGD(
             self._model.parameters(), lr=params.learning_rate)
 
         for _ in range(params.epochs):
             for x, y in self.loader:
-
                 x, y = x.to(self.device), y.to(self.device)
-
                 optimizer.zero_grad()
-
                 output = self._model(x)
                 loss = F.cross_entropy(output, y)
-
                 loss.backward()
                 optimizer.step()
 

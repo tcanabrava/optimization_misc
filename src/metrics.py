@@ -9,47 +9,13 @@ class SimilarityMetrics:
     def __init__(self):
         self.rounds: List[torch.Tensor] = []
 
+    # Run one pass of the experiment for this metric
     def run(self, representations: List[torch.Tensor]):
         pass
 
-
-class CKA(SimilarityMetrics):
-    def __init__(self):
-        super().__init__()
-
-    """
-    Compute Linear CKA similarity between
-    two representation matrices.
-
-    X shape: [samples, features]
-    Y shape: [samples, features]
-    """
-
-    @staticmethod
-    def _linear_CKA(X: torch.Tensor, Y: torch.Tensor):
-        X = X - X.mean(dim=0, keepdim=True)
-        Y = Y - Y.mean(dim=0, keepdim=True)
-
-        hsic = torch.norm(X.T @ Y, p="fro") ** 2
-        norm_x = torch.norm(X.T @ X, p="fro")
-        norm_y = torch.norm(Y.T @ Y, p="fro")
-
-        return hsic / (norm_x * norm_y)
-
-    def name():
-        return "CKA Similarity"
-
-    def run(self, representations: List[torch.Tensor]):
-        print("Running similarity Experiment")
-        num_models = len(representations)
-        cka_matrix = torch.zeros(num_models, num_models)
-
-        for i in range(num_models):
-            for j in range(num_models):
-                cka_matrix[i, j] = CKA._linear_CKA(
-                    representations[i], representations[j]
-                )
-        self.rounds.append(cka_matrix)
+    # Returns the name of this metric
+    def name(self):
+        pass
 
     def plot_heatmap(self, output_folder: str):
         graphics.plot_heatmap(
@@ -66,6 +32,53 @@ class CKA(SimilarityMetrics):
             tensors=self.rounds,
             rounds=communication_rounds,
             x_label="Communication Round",
-            y_label="Average Client CKA Similarity",
+            y_label=f"Average Client {self.name()}",
             title="Client Representation Similarity Across FL Rounds",
         )
+
+
+class CKA(SimilarityMetrics):
+    """
+    Compute Linear CKA similarity between
+    two representation matrices.
+
+    X shape: [samples, features]
+    Y shape: [samples, features]
+    """
+
+    def __init__(self):
+        super().__init__()
+
+    @staticmethod
+    def _linear_CKA(X: torch.Tensor, Y: torch.Tensor):
+        X = X - X.mean(dim=0, keepdim=True)
+        Y = Y - Y.mean(dim=0, keepdim=True)
+
+        hsic = torch.norm(X.T @ Y, p="fro") ** 2
+        norm_x = torch.norm(X.T @ X, p="fro")
+        norm_y = torch.norm(Y.T @ Y, p="fro")
+
+        return hsic / (norm_x * norm_y)
+
+    def name(self):
+        return "CKA Similarity"
+
+    def run(self, representations: List[torch.Tensor]):
+        print("Running similarity Experiment")
+        num_models = len(representations)
+        cka_matrix = torch.zeros(num_models, num_models)
+
+        for i in range(num_models):
+            # the diagonal of the matrix is always 1.0 because
+            # we are comparing with two sets of representations.
+            # when a value is compared with itself, then, it's 1.0
+            cka_matrix[i, i] = 1.0
+
+            # And we only need to compute the upper triangle of the matrix
+            # and copy the result to the opposite triangle.
+            for j in range(i + 1, num_models):
+                val = CKA._linear_CKA(representations[i], representations[j])
+                cka_matrix[i, j] = val
+                cka_matrix[j, i] = val
+
+            self.rounds.append(cka_matrix)

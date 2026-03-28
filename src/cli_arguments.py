@@ -6,8 +6,6 @@ from pathlib import Path
 
 class Approach(str, Enum):
     cka = "cka"
-    coiso = "coiso"
-
 
 @dataclass
 class Arguments:

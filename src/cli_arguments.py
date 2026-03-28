@@ -7,6 +7,7 @@ from pathlib import Path
 class Approach(str, Enum):
     cka = "cka"
 
+
 @dataclass
 class Arguments:
     num_clients: int

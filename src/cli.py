@@ -5,7 +5,7 @@ from .client import Client
 from .datasets import Datasets
 from .graphics import plot_heatmap, plot_similarity_evolution
 from .learningmodel import FederatedNetModule
-from .metrics import CKA, SimilarityMetrics
+from .metrics import CKA, PredictionDisagreement, SimilarityMetrics
 from .utils import federated_average, extract_representations
 
 import copy
@@ -81,7 +81,7 @@ def run_experiment():
     global_model = FederatedNetModule().to(device)
 
     datasets: Datasets = Datasets.new()
-    classifiers = filter_classifiers([CKA()], params)
+    classifiers = filter_classifiers([CKA(), PredictionDisagreement()], params)
 
     clients: List[Client] = Client.list_from_arguments(device, datasets, params)
 
@@ -95,12 +95,13 @@ def run_experiment():
         representations = extract_representations(clients, datasets.test_loader, device)
 
         for classifier in classifiers:
-            if classifier.name not in params.approach:
-                continue
             classifier.run(representations)
-            classifier.plot_heatmap(params.output_folder)
+            classifier.plot_heatmap(params.output_folder, round)
 
     for classifier in classifiers:
-        classifier.plot_similarity_evolution(params.output_folder)
+        classifier.plot_similarity_evolution(
+            output_folder=params.output_folder,
+            communication_rounds=params.communication_rounds,
+        )
 
     print("Finished")

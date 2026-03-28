@@ -18,6 +18,7 @@ def plot_heatmap(
     plt.xlabel(x_label)
     plt.ylabel(y_label)
     plt.savefig(f"{str(output_folder)}/{title}.png")
+    plt.close()
 
 
 def plot_similarity_evolution(
@@ -44,9 +45,9 @@ def plot_similarity_evolution(
 
     plt.figure(figsize=(7, 5))
     plt.plot(range(1, rounds + 1), avg_similarity, marker="o")
-
     plt.xlabel(x_label)
     plt.ylabel(y_label)
     plt.title(title)
     plt.grid(True)
     plt.savefig(f"{str(output_folder)}/{title}.png")
+    plt.close()

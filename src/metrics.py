@@ -17,7 +17,7 @@ class SimilarityMetrics:
     def name(self):
         pass
 
-    def plot_heatmap(self, output_folder: str):
+    def plot_heatmap(self, output_folder: str, round: int):
         graphics.plot_heatmap(
             output_folder=output_folder,
             tensor=self.rounds[-1],
@@ -81,4 +81,42 @@ class CKA(SimilarityMetrics):
                 cka_matrix[i, j] = val
                 cka_matrix[j, i] = val
 
-            self.rounds.append(cka_matrix)
+        self.rounds.append(cka_matrix)
+
+
+class PredictionDisagreement(SimilarityMetrics):
+    def __init__(self):
+        super().__init__()
+
+    def name(self):
+        return "Prediction Disagreement"
+
+    @staticmethod
+    def _compute_disagreement(preds_a: torch.Tensor, preds_b: torch.Tensor):
+        """
+        Computes the fraction of samples where predictions differ.
+        Input shapes: [samples] or [samples, classes] (if logits)
+        """
+        # Convert logits to class indices if necessary
+        if preds_a.ndim > 1:
+            preds_a = preds_a.argmax(dim=-1)
+        if preds_b.ndim > 1:
+            preds_b = preds_b.argmax(dim=-1)
+
+        # Agreement is the mean of matches; Disagreement is 1 - Agreement
+        agreement = (preds_a == preds_b).float().mean()
+        return 1.0 - agreement
+
+    def run(self, representations: List[torch.Tensor]):
+        print("Running Prediction Disagreement Experiment")
+        num_models = len(representations)
+        dis_matrix = torch.zeros(num_models, num_models)
+
+        for i in range(num_models):
+            # Diagonal is 0.0 (a model never disagrees with itself)
+            for j in range(i + 1, num_models):
+                val = self._compute_disagreement(representations[i], representations[j])
+                dis_matrix[i, j] = val
+                dis_matrix[j, i] = val
+
+        self.rounds.append(dis_matrix)

@@ -11,6 +11,7 @@ def plot_heatmap(
         x_label: str,
         y_label: str,
         title: str):
+
     print("Plotting heatmap")
     plt.figure(figsize=(6,5))
     sns.heatmap(

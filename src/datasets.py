@@ -6,7 +6,7 @@ from dataclasses import dataclass
 @dataclass
 class Datasets:
     train: datasets.MNIST
-    test: datasets.MIST
+    test: datasets.MNIST
     test_loader: DataLoader
 
     def new():

@@ -33,7 +33,7 @@ class SimilarityMetrics:
             rounds=communication_rounds,
             x_label="Communication Round",
             y_label=f"Average Client {self.name()}",
-            title="Client Representation Similarity Across FL Rounds",
+            title=f"{self.name()} Across FL Rounds",
         )
 
 

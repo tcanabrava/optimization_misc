@@ -1,21 +1,16 @@
-from torchvision import datasets
-
 from .cli_arguments import Arguments, Approach
 from .client import Client
 from .datasets import Datasets
-from .graphics import plot_heatmap, plot_similarity_evolution
 from .learningmodel import FederatedNetModule
 from .metrics import CKA, PredictionDisagreement, SimilarityMetrics
 from .utils import federated_average, extract_representations
 
-import copy
+from torch.utils.data import DataLoader
 from pathlib import Path
 import typer
-from typing import List, Optional
-import torch
+from typing import List
 
 import torch
-import torch.nn.functional as F
 
 app = typer.Typer()
 

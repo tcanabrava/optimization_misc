@@ -72,25 +72,42 @@ def filter_classifiers(classifier_list: List[SimilarityMetrics], args: Arguments
 def run_experiment():
     global params
 
+    # Federated - model will be split and setup per client.
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    global_model = FederatedNetModule().to(device)
-
+    fed_global_model = FederatedNetModule().to(device)
     datasets: Datasets = Datasets.new()
-    classifiers = filter_classifiers([CKA(), PredictionDisagreement()], params)
+
+    # Non Federated - Uses the entire model.
+    non_fed_global_model = FederatedNetModule().to(device)
+    non_fed_client = Client(
+        loader=DataLoader(dataset=datasets.train, batch_size=64 * params.num_clients, shuffle=True),
+        device=device,
+        dataset=datasets)
+
+    non_fed_client.set_model(non_fed_global_model)
+
+    classifiers = filter_classifiers(
+        [CKA(),
+        PredictionDisagreement()
+    ], params)
 
     clients: List[Client] = Client.list_from_arguments(device, datasets, params)
 
     for round in range(params.communication_rounds):
         print(f"Round {round}")
+        for non_federated_round in range(params.epochs):
+            non_fed_client.set_model(non_fed_global_model)
+            non_fed_client.train(params)
+
         for client in clients:
-            client.set_model(global_model)
+            client.set_model(fed_global_model)
             client.train(params)
 
-        global_model = federated_average(global_model, clients)
-        representations = extract_representations(clients, datasets.test_loader, device)
+        fed_global_model = federated_average(fed_global_model, clients)
 
+        fed_representations = extract_representations(clients, datasets.test_loader, device)
         for classifier in classifiers:
-            classifier.run(representations)
+            classifier.run(fed_representations)
             classifier.plot_heatmap(params.output_folder, round)
 
     for classifier in classifiers:

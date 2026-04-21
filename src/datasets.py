@@ -1,6 +1,22 @@
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 from dataclasses import dataclass
+from .cli_arguments import Dataset
+
+
+def get_dataset_from_args(dt: Dataset, transform: transforms.Compose):
+    if dt == Dataset.MNIST:
+        return datasets.MNIST("./data", train=True, download=True, transform=transform)
+    elif dt == Dataset.FashionMNIST:
+        return datasets.FashionMNIST(
+            "./data", train=True, download=True, transform=transform
+        )
+    elif dt == Dataset.USPS:
+        return datasets.USPS("./data", train=True, download=True, transform=transform)
+    elif dt == Dataset.CIFAR10:
+        return datasets.CIFAR10(
+            "./data", train=True, download=True, transform=transform
+        )
 
 
 @dataclass
@@ -9,12 +25,10 @@ class Datasets:
     test: datasets.MNIST
     test_loader: DataLoader
 
-    def new():
+    def new(dt: Dataset):
         transform = transforms.Compose([transforms.ToTensor()])
 
-        train_dataset = datasets.MNIST(
-            "./data", train=True, download=True, transform=transform
-        )
+        train_dataset = get_dataset_from_args(dt, transform)
 
         test_dataset = datasets.MNIST("./data", train=False, transform=transform)
 

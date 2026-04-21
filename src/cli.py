@@ -1,4 +1,4 @@
-from .cli_arguments import Arguments, Approach
+from .cli_arguments import Arguments, Approach, Dataset
 from .client import Client
 from .datasets import Datasets
 from .learningmodel import FederatedNetModule
@@ -38,6 +38,9 @@ def fetch_arguments(
     communication_rounds: int = typer.Option(
         default=10, help="How many times the clients talk to the server"
     ),
+    dataset_type: Dataset = typer.Option(
+        help="The possible dataset", default=Dataset.MNIST
+    ),
     approach: List[Approach] = typer.Option(default=[], help="The algorithm to test"),
     output_folder: Path = typer.Option(help="Output folder for the images"),
 ):
@@ -75,21 +78,21 @@ def run_experiment():
     # Federated - model will be split and setup per client.
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     fed_global_model = FederatedNetModule().to(device)
-    datasets: Datasets = Datasets.new()
+    datasets: Datasets = Datasets.new(params.dataset_type)
 
     # Non Federated - Uses the entire model.
     non_fed_global_model = FederatedNetModule().to(device)
     non_fed_client = Client(
-        loader=DataLoader(dataset=datasets.train, batch_size=64 * params.num_clients, shuffle=True),
+        loader=DataLoader(
+            dataset=datasets.train, batch_size=64 * params.num_clients, shuffle=True
+        ),
         device=device,
-        dataset=datasets)
+        dataset=datasets,
+    )
 
     non_fed_client.set_model(non_fed_global_model)
 
-    classifiers = filter_classifiers(
-        [CKA(),
-        PredictionDisagreement()
-    ], params)
+    classifiers = filter_classifiers([CKA(), PredictionDisagreement()], params)
 
     clients: List[Client] = Client.list_from_arguments(device, datasets, params)
 
@@ -105,7 +108,9 @@ def run_experiment():
 
         fed_global_model = federated_average(fed_global_model, clients)
 
-        fed_representations = extract_representations(clients, datasets.test_loader, device)
+        fed_representations = extract_representations(
+            clients, datasets.test_loader, device
+        )
         for classifier in classifiers:
             classifier.run(fed_representations)
             classifier.plot_heatmap(params.output_folder, round)

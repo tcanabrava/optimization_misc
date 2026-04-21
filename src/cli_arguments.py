@@ -6,6 +6,14 @@ from pathlib import Path
 
 class Approach(str, Enum):
     cka = "cka"
+    pred_disagreement = "PredictionDisagreement"
+
+
+class Dataset(str, Enum):
+    MNIST = "MNIST"
+    FashionMNIST = "FashionMNST"
+    USPS = "USPS"
+    CIFAR10 = "CIFAR10"
 
 
 @dataclass
@@ -16,5 +24,6 @@ class Arguments:
     learning_rate: float
     epochs: int
     communication_rounds: int
+    dataset: Dataset
     approach: List[Approach]
     output_folder: Path

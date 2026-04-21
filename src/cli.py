@@ -2,7 +2,12 @@ from .cli_arguments import Arguments, Approach, Dataset
 from .client import Client
 from .datasets import Datasets
 from .learningmodel import FederatedNetModule
-from .metrics import CKA, PredictionDisagreement, SimilarityMetrics
+from .metrics import (
+    CKA,
+    PredictionDisagreement,
+    SimilarityMetrics,
+    JensenShannonDivergence,
+)
 from .utils import federated_average, extract_representations
 
 from torch.utils.data import DataLoader
@@ -52,6 +57,7 @@ def fetch_arguments(
         learning_rate=learning_rate,
         epochs=epochs,
         communication_rounds=communication_rounds,
+        dataset=dataset_type,
         approach=approach,
         output_folder=output_folder,
     )
@@ -78,7 +84,7 @@ def run_experiment():
     # Federated - model will be split and setup per client.
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     fed_global_model = FederatedNetModule().to(device)
-    datasets: Datasets = Datasets.new(params.dataset_type)
+    datasets: Datasets = Datasets.new(params.dataset)
 
     # Non Federated - Uses the entire model.
     non_fed_global_model = FederatedNetModule().to(device)
@@ -92,7 +98,9 @@ def run_experiment():
 
     non_fed_client.set_model(non_fed_global_model)
 
-    classifiers = filter_classifiers([CKA(), PredictionDisagreement()], params)
+    classifiers = filter_classifiers(
+        [CKA(), PredictionDisagreement(), JensenShannonDivergence()], params
+    )
 
     clients: List[Client] = Client.list_from_arguments(device, datasets, params)
 

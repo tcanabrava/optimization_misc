@@ -7,6 +7,7 @@ from pathlib import Path
 class Approach(str, Enum):
     cka = "cka"
     pred_disagreement = "PredictionDisagreement"
+    jensen_shannon = "JensenShannonDivergence"
 
 
 class Dataset(str, Enum):

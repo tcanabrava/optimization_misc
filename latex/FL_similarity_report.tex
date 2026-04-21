@@ -1,0 +1,65 @@
+\documentclass[conference]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Comparing Similarity Metrics in Federated and Non-Federated Systems}
+\author{Peace Eyoh \and Teammate Name}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+
+\begin{abstract}
+This report investigates functional similarity metrics in federated and non-federated learning systems. The work focuses on prediction disagreement and Jensen-Shannon divergence as measures for comparing model behaviour. The aim is to understand how these metrics capture compatibility between models under different training settings.
+\end{abstract}
+
+\section{Introduction}
+Federated Learning allows multiple clients to collaboratively train machine learning models without sharing raw data. This makes it useful in privacy-sensitive applications. However, differences in local data distributions can cause local models to diverge, making aggregation more difficult. This report compares functional similarity metrics that can help quantify these differences.
+
+\section{Background}
+Federated Learning enables distributed machine learning without sharing data. A common challenge is that local data may be non-IID, which causes local models to become less similar over time. Similarity metrics can help evaluate whether models are compatible enough for aggregation.
+
+\section{Methodology}
+In this project, experiments were designed to compare federated and non-federated systems using functional similarity metrics. The main metrics studied were prediction disagreement and Jensen-Shannon divergence.
+
+\section{Similarity Metrics}
+
+\subsection{Prediction Disagreement}
+Prediction disagreement measures how often two models produce different predictions on the same input.
+
+\begin{equation}
+D(f_1, f_2) = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}(f_1(x_i) \neq f_2(x_i))
+\end{equation}
+
+\subsection{Jensen-Shannon Divergence}
+Jensen-Shannon divergence measures the difference between two probability distributions. It is symmetric and more stable than KL divergence in many practical settings.
+
+\begin{equation}
+JSD(P \parallel Q) = \frac{1}{2} KL(P \parallel M) + \frac{1}{2} KL(Q \parallel M)
+\end{equation}
+
+\begin{equation}
+M = \frac{1}{2}(P + Q)
+\end{equation}
+
+\section{Experiments}
+Describe your dataset, model, number of clients, training rounds, and how the metrics were computed.
+
+\section{Results}
+Present and interpret the results here.
+
+\section{Discussion}
+Discuss which metric performed better and why.
+
+\section{Conclusion}
+This report compared prediction disagreement and Jensen-Shannon divergence in federated and non-federated settings. These metrics provide useful insight into model compatibility and behaviour under different training conditions.
+
+\end{document}

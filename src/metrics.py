@@ -131,17 +131,20 @@ class JensenShannonDivergence(SimilarityMetrics):
         return "JensenShannonDivergence"
 
     def run(self, representations: List[torch.Tensor]):
-        p = F.softmax(representations[0], dim=-1)
-        q = F.softmax(representations[1], dim=-1)
-        m = 0.5 * (p + q)  # mixture distribution M
-        log_m = m.log()
+        num_models = len(representations)
+        dis_matrix = torch.zeros(num_models, num_models)
+        probs = [F.softmax(r, dim=-1) for r in representations]
 
-        # KL Divergence(P || M)
-        kl_pm = F.kl_div(log_m, p, reduction="batchmean")
+        for i in range(num_models):
+            for j in range(num_models):
+                p, q = probs[i], probs[j]
+                m = 0.5 * (p + q)
 
-        # KL Divergence(Q || M)
-        kl_qm = F.kl_div(log_m, q, reduction="batchmean")
+                # Calculate JSD
+                kl_pm = F.kl_div(m.log(), p, reduction="batchmean")
+                kl_qm = F.kl_div(m.log(), q, reduction="batchmean")
+                jsd = 0.5 * (kl_pm + kl_qm)
 
-        js_divergence = 0.5 * (kl_pm + kl_qm)
+                dis_matrix[i, j] = jsd
 
-        self.rounds.append(js_divergence)
+        self.rounds.append(dis_matrix)

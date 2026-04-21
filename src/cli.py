@@ -70,10 +70,9 @@ def filter_classifiers(classifier_list: List[SimilarityMetrics], args: Arguments
 
     filtered: List[SimilarityMetrics] = []
     for x in classifier_list:
-        if x.name() in [item.value for item in Approach]:
+        if x.name() in [x.value for x in  args.approach]:
             filtered.append(x)
 
-    print(filtered)
     return filtered
 
 

@@ -61,7 +61,7 @@ class CKA(SimilarityMetrics):
         return hsic / (norm_x * norm_y)
 
     def name(self):
-        return "CKA Similarity"
+        return "CKA"
 
     def run(self, representations: List[torch.Tensor]):
         print("Running similarity Experiment")
@@ -89,7 +89,7 @@ class PredictionDisagreement(SimilarityMetrics):
         super().__init__()
 
     def name(self):
-        return "Prediction Disagreement"
+        return "PredictionDisagreement"
 
     @staticmethod
     def _compute_disagreement(preds_a: torch.Tensor, preds_b: torch.Tensor):
@@ -123,7 +123,7 @@ class PredictionDisagreement(SimilarityMetrics):
 
 
 # Implemented based on https://infomeasure.readthedocs.io/en/0.5.0/guide/JSD/
-class JensenShannonDivergence:
+class JensenShannonDivergence(SimilarityMetrics):
     def __init__(self):
         self.rounds: List[torch.Tensor] = []
 

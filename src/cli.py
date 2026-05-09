@@ -97,8 +97,12 @@ def run_experiment():
 
     non_fed_client.set_model(non_fed_global_model)
 
-    classifiers = filter_classifiers(
-        [CKA(), PredictionDisagreement(), JensenShannonDivergence()], params
+    classifiers = filter_classifiers([
+        #    CKA(),
+            PredictionDisagreement(),
+            JensenShannonDivergence()
+        ],
+        params
     )
 
     clients: List[Client] = Client.list_from_arguments(device, datasets, params)
@@ -114,12 +118,17 @@ def run_experiment():
             client.train(params)
 
         fed_global_model = federated_average(fed_global_model, clients)
-
         fed_representations = extract_representations(
             clients, datasets.test_loader, device
         )
+
+        non_fed_representation = extract_representations([non_fed_client], datasets.test_loader, device)
         for classifier in classifiers:
             classifier.run(fed_representations)
+            classifier.loss_and_accuracy(
+                fed_representations,
+                non_fed_representation[0]
+            )
             classifier.plot_heatmap(params.output_folder, round)
 
     for classifier in classifiers:

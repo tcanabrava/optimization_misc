@@ -17,6 +17,57 @@ class SimilarityMetrics:
     def name(self):
         pass
 
+    # calculate the loss based on the global model
+    def loss_and_accuracy(self, predictions: List[torch.Tensor], global_model: torch.Tensor):
+        """
+        Compare client representations against a global reference.
+
+        If `global_model` is a 1D tensor, it is treated as labels.
+        If `global_model` is a 2D tensor, it is treated as a reference representation.
+        """
+        if global_model.ndim == 1:
+            # classification target labels path
+            for i, logits in enumerate(predictions):
+                loss = F.cross_entropy(logits, global_model)
+                pred_classes = logits.argmax(dim=-1)
+                accuracy = (pred_classes == global_model).float().mean()
+
+                num_classes = logits.shape[-1]
+                print(f"\n--- Model {i} ---")
+                print(f"Loss: {loss:.4f}")
+                print(f"Overall Accuracy: {accuracy:.4f} ({accuracy.item()*100:.2f}%)")
+
+                print("Per-Class Accuracy:")
+                for class_idx in range(num_classes):
+                    class_mask = (global_model == class_idx)
+                    if class_mask.sum() <= 0:
+                        continue
+
+                    class_acc = (pred_classes[class_mask] == global_model[class_mask]).float().mean()
+                    print(f"  Class {class_idx}: {class_acc:.4f} ({class_acc.item()*100:.2f}%)")
+
+        elif global_model.ndim == 2:
+            # representation comparison path
+            for i, representation in enumerate(predictions):
+                if representation.shape != global_model.shape:
+                    raise RuntimeError(
+                        f"Representation shape mismatch: client {representation.shape} "
+                        f"vs global {global_model.shape}"
+                    )
+
+                mse = F.mse_loss(representation, global_model)
+                cosine = F.cosine_similarity(representation, global_model, dim=1).mean()
+
+                print(f"\n--- Model {i} ---")
+                print(f"Representation MSE to global: {mse:.4f}")
+                print(f"Average cosine similarity to global: {cosine:.4f}")
+
+        else:
+            raise ValueError(
+                "global_model must be either label targets (1D) or a reference representation (2D)."
+            )
+
+
     def plot_heatmap(self, output_folder: str, round: int):
         graphics.plot_heatmap(
             output_folder=output_folder,
@@ -83,7 +134,7 @@ class CKA(SimilarityMetrics):
 
         self.rounds.append(cka_matrix)
 
-
+ 
 class PredictionDisagreement(SimilarityMetrics):
     def __init__(self):
         super().__init__()
@@ -120,7 +171,6 @@ class PredictionDisagreement(SimilarityMetrics):
                 dis_matrix[j, i] = val
 
         self.rounds.append(dis_matrix)
-
 
 # Implemented based on https://infomeasure.readthedocs.io/en/0.5.0/guide/JSD/
 class JensenShannonDivergence(SimilarityMetrics):

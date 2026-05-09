@@ -49,7 +49,8 @@ def extract_features(
 
 def extract_representations(
     clients: List[Client], test_loader: datasets.MNIST, device: torch.device
-):
+) -> List[torch.Tensor]:
+    
     print("Extracting the tensor representation")
     representations = []
     for client in clients:

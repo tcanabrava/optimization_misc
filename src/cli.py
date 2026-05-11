@@ -3,12 +3,11 @@ from .client import Client
 from .datasets import Datasets
 from .learningmodel import FederatedNetModule
 from .metrics import (
-    CKA,
     PredictionDisagreement,
     SimilarityMetrics,
     JensenShannonDivergence,
 )
-from .utils import federated_average, extract_representations
+from .utils import federated_average, extract_representations, extract_features
 
 from torch.utils.data import DataLoader
 from pathlib import Path
@@ -98,7 +97,6 @@ def run_experiment():
     non_fed_client.set_model(non_fed_global_model)
 
     classifiers = filter_classifiers([
-        #    CKA(),
             PredictionDisagreement(),
             JensenShannonDivergence()
         ],
@@ -108,9 +106,12 @@ def run_experiment():
     clients: List[Client] = Client.list_from_arguments(device, datasets, params)
 
     for round in range(params.communication_rounds):
-        print(f"Round {round}")
-        for non_federated_round in range(params.epochs):
-            non_fed_client.set_model(non_fed_global_model)
+        print(f"\n{'='*60}")
+        print(f"Round {round + 1}/{params.communication_rounds}")
+        print(f"{'='*60}")
+
+        non_fed_client.set_model(non_fed_global_model)
+        for _ in range(params.num_clients):
             non_fed_client.train(params)
 
         for client in clients:
@@ -118,17 +119,40 @@ def run_experiment():
             client.train(params)
 
         fed_global_model = federated_average(fed_global_model, clients)
-        fed_representations = extract_representations(
-            clients, datasets.test_loader, device
-        )
 
+        # Representations from each client's locally-trained model (pre-aggregation state)
+        fed_representations = extract_representations(clients, datasets.test_loader, device)
+
+        # Representation from the aggregated global federated model
+        global_fed_rep = extract_features(fed_global_model, datasets.test_loader, device)
+
+        # Representation from the centralized non-federated baseline
         non_fed_representation = extract_representations([non_fed_client], datasets.test_loader, device)
+
         for classifier in classifiers:
+            print(f"\n{'─'*60}")
+            print(f"{classifier.name()}")
+            print(f"{'─'*60}")
+
+            # How much do client local models diverge from each other?
             classifier.run(fed_representations)
-            classifier.loss_and_accuracy(
-                fed_representations,
-                non_fed_representation[0]
+
+            # How much does each client's local model drift from the aggregated global?
+            classifier.log_divergence_from_reference(
+                fed_representations, global_fed_rep, "federated global"
             )
+
+            # How far is the aggregated global model from the non-federated baseline?
+            classifier.log_divergence_from_reference(
+                [global_fed_rep], non_fed_representation[0], "non-federated"
+            )
+
+            # Geometric comparison: each client vs non-federated baseline (MSE / cosine)
+            print(f"\n[Geometric similarity — Clients vs non-federated model]")
+            classifier.loss_and_accuracy(
+                fed_representations, non_fed_representation[0], "non-federated model"
+            )
+
             classifier.plot_heatmap(params.output_folder, round)
 
     for classifier in classifiers:

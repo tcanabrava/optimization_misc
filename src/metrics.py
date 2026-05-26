@@ -82,10 +82,15 @@ class SimilarityMetrics:
             title=f"{self.name()} - Round {round + 1}",
         )
 
-    def plot_similarity_evolution(self, output_folder: str, communication_rounds: int):
+    def plot_similarity_evolution(
+        self,
+        output_folder: str,
+        all_runs: List[List[torch.Tensor]],
+        communication_rounds: int,
+    ):
         graphics.plot_similarity_evolution(
             output_folder=output_folder,
-            tensors=self.rounds,
+            all_runs=all_runs,
             rounds=communication_rounds,
             x_label="Communication Round",
             y_label=f"Average Client {self.name()}",

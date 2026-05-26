@@ -24,6 +24,7 @@ class Arguments:
     learning_rate: float
     epochs: int
     communication_rounds: int
+    num_runs: int
     dataset: Dataset
     approach: List[Approach]
     output_folder: Path

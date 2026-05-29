@@ -17,8 +17,8 @@ class Client:
         self.dataset = dataset
         self.device = device
 
-        self._model: FederatedNetModule = None
-        self._trained_model: FederatedNetModule = None
+        self._model: FederatedNetModule|None = None
+        self._trained_model: FederatedNetModule|None = None
 
     @staticmethod
     def list_from_arguments(

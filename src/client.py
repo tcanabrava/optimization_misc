@@ -20,6 +20,7 @@ class Client:
         self._model: FederatedNetModule = None
         self._trained_model: FederatedNetModule = None
 
+    @staticmethod
     def list_from_arguments(
         device: torch.device, datasets: Datasets, args: Arguments
     ) -> List[Client]:

@@ -23,10 +23,25 @@ class Client:
     def list_from_arguments(
         device: torch.device, datasets: Datasets, args: Arguments
     ) -> List[Client]:
-        client_data_size = len(datasets.train) // args.num_clients
-        client_datasets = random_split(
-            datasets.train, [client_data_size] * args.num_clients
-        )
+
+        if args.non_iid:
+            # Non-IID: sort data by digit label, give each client mostly certain digits
+            labels = torch.tensor([datasets.train[i][1] for i in range(len(datasets.train))])
+            sorted_indices = torch.argsort(labels)
+            chunk_size = len(sorted_indices) // args.num_clients
+            client_datasets = [
+                Subset(datasets.train, sorted_indices[i * chunk_size:(i + 1) * chunk_size].tolist())
+                for i in range(args.num_clients)
+            ]
+        else:
+            # IID: random split with fixed seed for reproducibility
+            generator = torch.Generator().manual_seed(args.seed)
+            client_data_size = len(datasets.train) // args.num_clients
+            client_datasets = random_split(
+                datasets.train,
+                [client_data_size] * args.num_clients,
+                generator=generator,
+            )
 
         client_loaders = [
             DataLoader(dataset, batch_size=64, shuffle=True)

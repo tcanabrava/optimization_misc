@@ -28,3 +28,5 @@ class Arguments:
     dataset: Dataset
     approach: List[Approach]
     output_folder: Path
+    seed: int = 42
+    non_iid: bool = False

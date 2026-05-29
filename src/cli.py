@@ -48,6 +48,8 @@ def fetch_arguments(
     approach: List[Approach] = typer.Option(default=[], help="The algorithm to test"),
     output_folder: Path = typer.Option(help="Output folder for the images"),
     num_runs: int = typer.Option(default=10, help="How many independent runs to average"),
+    seed: int = typer.Option(default=42, help="Random seed for data splitting"),
+    non_iid: bool = typer.Option(default=False, help="Use non-IID data distribution"),
 ):
     global params
     params = Arguments(
@@ -61,6 +63,8 @@ def fetch_arguments(
         dataset=dataset_type,
         approach=approach,
         output_folder=output_folder,
+        seed=seed,
+        non_iid=non_iid,
     )
     output_folder.mkdir(exist_ok=True)
 

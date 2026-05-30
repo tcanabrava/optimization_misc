@@ -13,7 +13,7 @@ def federated_average(global_model: FederatedNetModule, clients: List[Client]):
     global_dict = global_model.state_dict()
     client_state_dicts = []
     for client in clients:
-        model = client.trained_model()
+        model = client.model()
         state_dict = model.state_dict()
         client_state_dicts.append(state_dict)
 

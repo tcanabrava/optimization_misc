@@ -18,7 +18,6 @@ class Client:
         self.device = device
 
         self._model: FederatedNetModule|None = None
-        self._trained_model: FederatedNetModule|None = None
 
     @staticmethod
     def list_from_arguments(
@@ -63,9 +62,6 @@ class Client:
     def model(self) -> FederatedNetModule:
         return self._model
 
-    def trained_model(self) -> FederatedNetModule:
-        return self._trained_model
-
     def train(self, params: Arguments) -> None:
         print("Training local client")
         self._model.train()
@@ -82,6 +78,3 @@ class Client:
                 loss.backward()
                 optimizer.step()
 
-        state_dict = self._model.state_dict()
-        self._trained_model = FederatedNetModule().to(self.device)
-        self._trained_model.load_state_dict(state_dict)

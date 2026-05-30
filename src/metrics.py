@@ -156,7 +156,7 @@ class PredictionDisagreement(SimilarityMetrics):
 # Implemented based on https://infomeasure.readthedocs.io/en/0.5.0/guide/JSD/
 class JensenShannonDivergence(SimilarityMetrics):
     def __init__(self):
-        self.rounds: List[torch.Tensor] = []
+        super().__init__()
 
     def name(self):
         return "JensenShannonDivergence"

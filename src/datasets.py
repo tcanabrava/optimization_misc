@@ -4,18 +4,18 @@ from dataclasses import dataclass
 from .cli_arguments import Dataset
 
 
-def get_dataset_from_args(dt: Dataset, transform: transforms.Compose):
+def get_dataset_from_args(dt: Dataset, transform: transforms.Compose, train: bool = True):
     if dt == Dataset.MNIST:
-        return datasets.MNIST("./data", train=True, download=True, transform=transform)
+        return datasets.MNIST("./data", train=train, download=True, transform=transform)
     elif dt == Dataset.FashionMNIST:
         return datasets.FashionMNIST(
-            "./data", train=True, download=True, transform=transform
+            "./data", train=train, download=True, transform=transform
         )
     elif dt == Dataset.USPS:
-        return datasets.USPS("./data", train=True, download=True, transform=transform)
+        return datasets.USPS("./data", train=train, download=True, transform=transform)
     elif dt == Dataset.CIFAR10:
         return datasets.CIFAR10(
-            "./data", train=True, download=True, transform=transform
+            "./data", train=train, download=True, transform=transform
         )
 
 
@@ -30,7 +30,7 @@ class Datasets:
 
         train_dataset = get_dataset_from_args(dt, transform)
 
-        test_dataset = datasets.MNIST("./data", train=False, transform=transform)
+        test_dataset = get_dataset_from_args(dt, transform, train=False)
 
         # Test loader used for representation extraction
         test_loader = DataLoader(test_dataset, batch_size=256, shuffle=False)

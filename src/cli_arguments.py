@@ -20,8 +20,6 @@ class Dataset(str, Enum):
 @dataclass
 class Arguments:
     num_clients: int
-    extraction_batch_size: int
-    client_batch_size: int
     learning_rate: float
     epochs: int
     communication_rounds: int

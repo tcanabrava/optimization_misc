@@ -28,12 +28,6 @@ def fetch_arguments(
     num_clients: int = typer.Option(
         default=5, help="The number of clients for the simulation"
     ),
-    extraction_batch_size: int = typer.Option(
-        default=256, help="Batch size to represent extraction"
-    ),
-    client_batch_size: int = typer.Option(
-        default=64, help="The batch size of the simulation"
-    ),
     learning_rate: float = typer.Option(
         default=0.01, help="The learning rate for the simulation"
     ),
@@ -55,8 +49,6 @@ def fetch_arguments(
     global params
     params = Arguments(
         num_clients=num_clients,
-        extraction_batch_size=extraction_batch_size,
-        client_batch_size=client_batch_size,
         learning_rate=learning_rate,
         epochs=epochs,
         communication_rounds=communication_rounds,

@@ -153,7 +153,7 @@ def run_experiment():
                     fed_representations, non_fed_representation[0], "non-federated model"
                 )
 
-                classifier.plot_heatmap(params.output_folder, round)
+                classifier.plot_heatmap(params.output_folder, run_idx, round)
 
         for classifier in classifiers:
             name = classifier.name()

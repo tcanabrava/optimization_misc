@@ -73,13 +73,13 @@ class SimilarityMetrics:
                 "global_model must be either label targets (1D) or a reference representation (2D)."
             )
 
-    def plot_heatmap(self, output_folder: str, round: int):
+    def plot_heatmap(self, output_folder: str, run: int, round: int):
         graphics.plot_heatmap(
             output_folder=output_folder,
             tensor=self.rounds[-1],
             x_label="Client",
             y_label="Client",
-            title=f"{self.name()} - Round {round + 1}",
+            title=f"{self.name()} - Run {run + 1} Round {round + 1}",
         )
 
     def plot_similarity_evolution(

@@ -205,3 +205,68 @@ class JensenShannonDivergence(SimilarityMetrics):
             print(f"  Client {i:>2}  JSD: {jsd:.6f}")
         if len(vals) > 1:
             print(f"  Average JSD vs {reference_label}: {sum(vals) / len(vals):.6f}")
+
+
+class CKA(SimilarityMetrics):
+    """
+    Compute Linear CKA similarity between
+    two representation matrices.
+
+    X shape: [samples, features]
+    Y shape: [samples, features]
+    """
+
+    def __init__(self):
+        super().__init__()
+
+    @staticmethod
+    def _linear_CKA(X: torch.Tensor, Y: torch.Tensor):
+        X = X - X.mean(dim=0, keepdim=True)
+        Y = Y - Y.mean(dim=0, keepdim=True)
+
+        hsic = torch.norm(X.T @ Y, p="fro") ** 2
+        norm_x = torch.norm(X.T @ X, p="fro")
+        norm_y = torch.norm(Y.T @ Y, p="fro")
+
+        return hsic / (norm_x * norm_y)
+
+    def name(self):
+        return "CKA"
+
+    def run(self, representations: List[torch.Tensor]):
+        print("\n[CKA — Client Pairwise]")
+        num_models = len(representations)
+        cka_matrix = torch.zeros(num_models, num_models)
+
+        for i in range(num_models):
+            cka_matrix[i, i] = 1.0
+            for j in range(i + 1, num_models):
+                val = CKA._linear_CKA(representations[i], representations[j])
+                cka_matrix[i, j] = val
+                cka_matrix[j, i] = val
+
+        self.rounds.append(cka_matrix)
+
+        header = "        " + "  ".join(f"  C{j}" for j in range(num_models))
+        print(f"  {header}")
+        for i in range(num_models):
+            row = "  ".join(f"{cka_matrix[i, j].item():6.4f}" for j in range(num_models))
+            print(f"  C{i}  [ {row} ]")
+
+        off_diag = cka_matrix[~torch.eye(num_models, dtype=bool)]
+        print(f"  Mean pairwise CKA: {off_diag.mean():.4f}  |  Min: {off_diag.min():.4f}")
+
+    def log_divergence_from_reference(
+        self,
+        client_representations: List[torch.Tensor],
+        reference: torch.Tensor,
+        reference_label: str = "reference",
+    ):
+        print(f"\n[CKA — Clients vs {reference_label}]")
+        vals = []
+        for i, rep in enumerate(client_representations):
+            val = CKA._linear_CKA(rep, reference).item()
+            vals.append(val)
+            print(f"  Client {i:>2}  CKA: {val:.4f}")
+        if len(vals) > 1:
+            print(f"  Average CKA vs {reference_label}: {sum(vals) / len(vals):.4f}")

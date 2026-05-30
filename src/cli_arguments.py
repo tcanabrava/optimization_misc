@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 class Approach(str, Enum):
+    CKA = "CKA"
     pred_disagreement = "PredictionDisagreement"
     jensen_shannon = "JensenShannonDivergence"
 

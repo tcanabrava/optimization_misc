@@ -3,6 +3,7 @@ from .client import Client
 from .datasets import Datasets
 from .learningmodel import FederatedNetModule
 from .metrics import (
+    CKA,
     PredictionDisagreement,
     SimilarityMetrics,
     JensenShannonDivergence,
@@ -107,7 +108,7 @@ def run_experiment():
         non_fed_client.set_model(non_fed_global_model)
 
         classifiers = filter_classifiers(
-            [PredictionDisagreement(), JensenShannonDivergence()],
+            [PredictionDisagreement(), JensenShannonDivergence(), CKA()],
             params,
         )
 
@@ -161,7 +162,7 @@ def run_experiment():
             all_runs_data[name].append(list(classifier.rounds))
 
     for classifier in filter_classifiers(
-        [PredictionDisagreement(), JensenShannonDivergence()], params
+        [PredictionDisagreement(), JensenShannonDivergence(), CKA()], params
     ):
         classifier.plot_similarity_evolution(
             output_folder=params.output_folder,

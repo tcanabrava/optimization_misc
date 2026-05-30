@@ -25,6 +25,7 @@ class Datasets:
     test: datasets.MNIST
     test_loader: DataLoader
 
+    @staticmethod
     def new(dt: Dataset):
         transform = transforms.Compose([transforms.ToTensor()])
 

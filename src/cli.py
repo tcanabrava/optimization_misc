@@ -8,7 +8,8 @@ from .metrics import (
     SimilarityMetrics,
     JensenShannonDivergence,
 )
-from .utils import federated_average, extract_representations, extract_features
+from .utils import federated_average, extract_representations, extract_features, compute_accuracy
+from . import graphics
 
 from torch.utils.data import DataLoader
 from pathlib import Path
@@ -82,6 +83,7 @@ def run_experiment():
     datasets: Datasets = Datasets.new(params.dataset)
 
     all_runs_data: Dict[str, List[List[torch.Tensor]]] = {}
+    all_accuracy_runs: List[Dict[str, List[float]]] = []
 
     for run_idx in range(params.num_runs):
         print(f"\n{'#'*60}")
@@ -105,6 +107,7 @@ def run_experiment():
         )
 
         clients: List[Client] = Client.list_from_arguments(device, datasets, params)
+        run_accuracy: Dict[str, List[float]] = {"clients": [], "global_fed": [], "non_fed": []}
 
         for round in range(params.communication_rounds):
             print(f"\n{'='*60}")
@@ -147,6 +150,22 @@ def run_experiment():
 
                 classifier.plot_heatmap(params.output_folder, run_idx, round)
 
+            client_accs = [compute_accuracy(c.model(), datasets.test_loader, device) for c in clients]
+            global_fed_acc = compute_accuracy(fed_global_model, datasets.test_loader, device)
+            non_fed_acc = compute_accuracy(non_fed_client.model(), datasets.test_loader, device)
+
+            print(f"\n[Accuracy]")
+            for i, acc in enumerate(client_accs):
+                print(f"  Client {i:>2}: {acc:.4f} ({acc * 100:.2f}%)")
+            print(f"  Global federated: {global_fed_acc:.4f} ({global_fed_acc * 100:.2f}%)")
+            print(f"  Non-federated:    {non_fed_acc:.4f} ({non_fed_acc * 100:.2f}%)")
+
+            run_accuracy["clients"].append(sum(client_accs) / len(client_accs))
+            run_accuracy["global_fed"].append(global_fed_acc)
+            run_accuracy["non_fed"].append(non_fed_acc)
+
+        all_accuracy_runs.append(run_accuracy)
+
         for classifier in classifiers:
             name = classifier.name()
             if name not in all_runs_data:
@@ -161,5 +180,12 @@ def run_experiment():
             all_runs=all_runs_data[classifier.name()],
             communication_rounds=params.communication_rounds,
         )
+
+    graphics.plot_accuracy_evolution(
+        output_folder=params.output_folder,
+        all_runs=all_accuracy_runs,
+        rounds=params.communication_rounds,
+        title="Accuracy Across FL Rounds",
+    )
 
     print("Finished")

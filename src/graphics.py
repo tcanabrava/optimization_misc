@@ -21,6 +21,44 @@ def plot_heatmap(
     plt.close()
 
 
+def plot_accuracy_evolution(
+    output_folder: Path,
+    all_runs: List[dict],
+    rounds: int,
+    title: str,
+):
+    print("Plotting Accuracy Evolution")
+    x = list(range(1, rounds + 1))
+
+    def stats(key):
+        data = np.array([[run[key][r] for r in range(rounds)] for run in all_runs])
+        return data.mean(axis=0), data.min(axis=0), data.max(axis=0)
+
+    clients_mean, clients_min, clients_max = stats("clients")
+    global_mean, global_min, global_max = stats("global_fed")
+    non_fed_mean, non_fed_min, non_fed_max = stats("non_fed")
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(x, clients_mean, marker="o", label="Clients (avg)", color="steelblue")
+    plt.fill_between(x, clients_min, clients_max, alpha=0.2, color="steelblue")
+
+    plt.plot(x, global_mean, marker="s", label="Global federated", color="darkorange")
+    plt.fill_between(x, global_min, global_max, alpha=0.2, color="darkorange")
+
+    plt.plot(x, non_fed_mean, marker="^", label="Non-federated", color="green")
+    plt.fill_between(x, non_fed_min, non_fed_max, alpha=0.2, color="green")
+
+    plt.xlabel("Communication Round")
+    plt.ylabel("Accuracy")
+    plt.title(title)
+    plt.ylim(0, 1)
+    plt.grid(True)
+    plt.legend()
+    plt.savefig(f"{str(output_folder)}/{title}.png")
+    plt.close()
+
+
 def plot_similarity_evolution(
     output_folder: Path,
     all_runs: List[List[torch.Tensor]],

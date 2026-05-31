@@ -47,6 +47,21 @@ def extract_features(
     return torch.cat(features, dim=0)
 
 
+def compute_accuracy(
+    model: FederatedNetModule, dataloader, device: torch.device
+) -> float:
+    model.eval()
+    correct = 0
+    total = 0
+    with torch.no_grad():
+        for x, y in dataloader:
+            x, y = x.to(device), y.to(device)
+            pred = model(x).argmax(dim=-1)
+            correct += (pred == y).sum().item()
+            total += len(y)
+    return correct / total
+
+
 def extract_representations(
     clients: List[Client], test_loader: datasets.MNIST, device: torch.device
 ) -> List[torch.Tensor]:
